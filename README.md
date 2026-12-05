@@ -1,71 +1,73 @@
+English | [繁體中文](README.zh-TW.md)
+
 # AutoCtrl
 
-**Automation 2026（自動化展）展示專用**的自然語言 ROS2 小車控制器。
+A natural-language ROS 2 robot-car controller **built specifically for the Automation 2026 exhibition demo**.
 
-AutoCtrl 在 NVIDIA DGX Spark 上執行，透過 ROS2 與 Zenoh bridge 控制 WHEELTEC 小車。專案獨立於 JenAI，未來也能由 JenAI 透過 `/autoctrl/command` 呼叫。
+AutoCtrl runs on NVIDIA DGX Spark and controls a WHEELTEC robot car through ROS 2 and a Zenoh bridge. It is independent of JenAI, and can later be called by JenAI through `/autoctrl/command`.
 
 ![AutoCtrl PixPet](assets/pixpet-dachshund.png)
 
-## 產品特色
+## Features
 
-- 聽懂繁體中文與常用英文的前進、後退、左轉、右轉與停止命令
-- 以自然語言唯讀查詢 ROS topics、odom 目前位置、電池電壓與虛實同動誤差
-- 內建具官方來源的 ROS 2 教學 RAG，可解釋 QoS、tf2、Domain ID、Zenoh 與 Isaac Sim bridge
-- 常見命令使用確定性快速路徑，其他自然語言交由本地 `qwen3.6:35b` 判讀
-- 未指定距離或角度時持續移動，直到收到停止命令
-- 支援阿克曼轉向、指定距離與指定角度
-- Codex 風格繁體中文 CLI 與高保真 PixPet 啟動畫面
-- 啟動時自動執行 `/doctor`；小車尚未開啟仍可進入 CLI，並可隨時手動重查
-- 輸入 `/` 可用上下鍵選擇 slash 指令，平常可用上下鍵叫回歷史命令
-- 支援 `/exit` 發布零速度並安全離開 CLI
-- 單按 `Ctrl-C` 發布零速度並安全退出
-- 機器人 namespace 預設為 `/small`，可透過 ROS2 parameters 配合其他部署調整
-- 以 Skill Registry、允許策略與外部 provider 擴充能力，並可用 `/skills` 檢視
-- 透過 ROS2 topic 與 parameters 保留後續整合能力
+- Understands forward, backward, left, right and stop commands in Traditional Chinese and common English
+- Read-only natural-language queries for ROS topics, current odom position, battery voltage and digital-twin sync error
+- Built-in ROS 2 teaching RAG backed by official sources, explaining QoS, tf2, Domain ID, Zenoh and the Isaac Sim bridge
+- Common commands take a deterministic fast path; other natural language is interpreted by a local `qwen3.6:35b`
+- When no distance or angle is given, the car keeps moving until a stop command is received
+- Supports Ackermann steering, set distances and set angles
+- Codex-style Traditional Chinese CLI with a high-fidelity PixPet splash screen
+- Runs `/doctor` automatically on start; the CLI still opens if the car is not powered on yet, and you can re-check manually at any time
+- Type `/` to pick slash commands with the arrow keys; otherwise the arrow keys recall command history
+- `/exit` publishes zero velocity and leaves the CLI safely
+- A single `Ctrl-C` publishes zero velocity and exits safely
+- Robot namespace defaults to `/small` and can be changed through ROS 2 parameters for other deployments
+- Capabilities are extended through a Skill Registry, allow policies and external providers; view them with `/skills`
+- Keeps integration hooks for later work through ROS 2 topics and parameters
 
-## 系統角色
+## System role
 
 ```text
-自然語言
+Natural language
    ↓
-AutoCtrl（DGX Spark + Qwen）
+AutoCtrl (DGX Spark + Qwen)
    ↓
-ROS2 / Zenoh bridge
+ROS 2 / Zenoh bridge
    ↓
-WHEELTEC 小車
+WHEELTEC robot car
 ```
 
-LLM 只負責理解命令並產生結構化移動意圖或唯讀狀態查詢；實際速度發布、里程判斷、ROS 資料讀取與停止流程由確定性程式控制。
+The LLM only interprets commands and produces structured motion intents or read-only status queries. Actual velocity publishing, odometry checks, ROS data reads and the stop sequence are handled by deterministic code.
 
-## Automation 2026 展示狀態
+## Automation 2026 demo status
 
-目前展示版的控制功能與 CLI 已鎖定。程式無法解析命令時不會產生運動，退出時會發布零速度。展場操作前仍應先架高車輪或確保周圍淨空，再依序測試停止、前進、後退與轉向。
+The control features and CLI of the demo version are frozen. If a command cannot be parsed, no motion is produced, and zero velocity is published on exit. Before operating at the exhibition, still lift the wheels or make sure the surroundings are clear, then test stop, forward, backward and turning in that order.
 
-部署需求、環境設定、小車端準備、一鍵啟動、ROS2 topics、參數調整與測試方式請參閱：
+For deployment requirements, environment setup, car-side preparation, one-command start, ROS 2 topics, parameter tuning and testing, see:
 
-**[Automation 2026 設定與操作手冊](docs/SETUP.md)**
+**[Automation 2026 setup and operation manual](docs/SETUP.md)** (Traditional Chinese)
 
-ROS 2 教學問答的範圍、來源與安全邊界見 **[ROS 2 知識 RAG](docs/ROS2_KNOWLEDGE_RAG.md)**；外部能力套件見 **[外部 Skill 擴充](docs/EXTERNAL_SKILLS.md)**。
+The scope, sources and safety boundaries of ROS 2 teaching Q&A are in **[ROS 2 knowledge RAG](docs/ROS2_KNOWLEDGE_RAG.md)**; external capability packages are in **[External skill extensions](docs/EXTERNAL_SKILLS.md)**.
 
-同一個 `autoctrl` 指令會預先建立 Isaac Sim 虛實通道，將命令同步送往實車與 `/sim` 虛擬車，並以 `/twin` 顯示相對位移與朝向誤差。設定方式請參閱 **[虛實同動模式](docs/DIGITAL_TWIN.md)**。
+The same `autoctrl` command also sets up an Isaac Sim digital-twin channel, sending each command to both the real car and the `/sim` virtual car, and `/twin` shows the relative displacement and heading error. See **[Digital-twin mode](docs/DIGITAL_TWIN.md)** for setup.
 
-## 論文與可重現性
+## Paper and reproducibility
 
-Automation 2026 reference artifact：
+Automation 2026 reference artifact:
 
-- [評估重現指南](docs/EVALUATION.md)
-- [Guarded Hybrid 設計規格](docs/GUARD_DESIGN.md)
-- [完整可重現性與證據限制](docs/REPRODUCIBILITY.md)
-- [Isaac Sim 語意到動作整合評估](docs/ISAAC_EVALUATION.md)
-- [320 句雙語評估語料](tests/corpus/commands_320.csv)
-- [Automation 2026 正式 benchmark CSV、逐句預測與 metadata](artifacts/automation2026-eval-v1)
-- [Isaac Sim 60-trial 語意到動作 reference artifact](artifacts/isaac-semantic-60-v1)
-- [MacBook 論文工作交接](docs/MACBOOK_HANDOFF.md)
+- [Evaluation reproduction guide](docs/EVALUATION.md)
+- [Guarded Hybrid design spec](docs/GUARD_DESIGN.md)
+- [Full reproducibility and evidence limits](docs/REPRODUCIBILITY.md)
+- [Isaac Sim semantic-to-motion integration evaluation](docs/ISAAC_EVALUATION.md)
+- [320-sentence bilingual evaluation corpus](tests/corpus/commands_320.csv)
+- [Automation 2026 official benchmark CSV, per-sentence predictions and metadata](artifacts/automation2026-eval-v1)
+- [Isaac Sim 60-trial semantic-to-motion reference artifact](artifacts/isaac-semantic-60-v1)
+- [MacBook paper-work handoff](docs/MACBOOK_HANDOFF.md)
 
-正式 benchmark 只測文字解析，不匯入 ROS、不建立 publisher，也不發布 `/cmd_vel`。
+The official benchmark tests text parsing only: it does not import ROS, create publishers, or publish `/cmd_vel`.
 
-## 授權
+## License
 
 Copyright 2026 rennn0223
 
-本專案採用 [Apache License 2.0](LICENSE) 授權。
+Licensed under the [Apache License 2.0](LICENSE).
